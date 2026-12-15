@@ -11,17 +11,21 @@ __pycache__/
 
 # Environment
 .env
+.env.*
+!.env.example
 
 # Build output
 dist/
 build/
 frontend/dist/
+*.tsbuildinfo
 
 # Runtime folders
 downloads/*
 !downloads/.gitkeep
 temp/
 logs/
+*.log
 
 # IDE
 .vscode/
@@ -32,4 +36,9 @@ logs/
 # OS
 .DS_Store
 Thumbs.db
+*.lnk
+
+# Documentation / Local Planning
+YouTube Downloader — Build Plan and Documentation.md
+YouTube Downloader — Build Plan and Documentation.pdf
 

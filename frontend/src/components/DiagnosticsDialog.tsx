@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import { Diagnostics } from '../types/api';
-import { formatBytes } from '../utils/format';
 
 interface DiagnosticsDialogProps {
   diagnostics: Diagnostics | null;
@@ -14,64 +13,126 @@ export const DiagnosticsDialog: React.FC<DiagnosticsDialogProps> = ({
   onClose,
 }) => {
   const [copied, setCopied] = useState(false);
+  const [copiedDiscord, setCopiedDiscord] = useState(false);
 
-  if (!isOpen || !diagnostics) return null;
+  if (!isOpen) return null;
 
   const handleCopy = () => {
-    navigator.clipboard.writeText(diagnostics.update_command);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+    if (diagnostics?.update_command) {
+      navigator.clipboard.writeText(diagnostics.update_command);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    }
+  };
+
+  const handleCopyDiscord = () => {
+    navigator.clipboard.writeText('AB#0001');
+    setCopiedDiscord(true);
+    setTimeout(() => setCopiedDiscord(false), 2000);
   };
 
   return (
-    <div className="modal-backdrop" onClick={onClose} role="dialog" aria-modal="true" aria-labelledby="diag-title">
+    <div className="modal-backdrop" onClick={onClose} role="dialog" aria-modal="true" aria-labelledby="about-title">
       <div className="modal-card" onClick={(e) => e.stopPropagation()}>
         <div className="modal-header">
-          <h2 id="diag-title">About YouTube Downloader</h2>
+          <div className="modal-title-group">
+            <span className="creator-avatar">AB</span>
+            <div>
+              <h2 id="about-title">Creator Profile</h2>
+              <p className="modal-subtitle">MediaVault YouTube Downloader</p>
+            </div>
+          </div>
           <button type="button" className="btn-close" onClick={onClose} aria-label="Close dialog">
             ✕
           </button>
         </div>
 
-        <div className="modal-body">
-          <div className="diag-row">
-            <span className="diag-label">App Version</span>
-            <span className="diag-val">{diagnostics.app_version}</span>
-          </div>
-          <div className="diag-row">
-            <span className="diag-label">Python</span>
-            <span className="diag-val">{diagnostics.python}</span>
-          </div>
-          <div className="diag-row">
-            <span className="diag-label">yt-dlp</span>
-            <span className="diag-val">{diagnostics.yt_dlp}</span>
-          </div>
-          <div className="diag-row">
-            <span className="diag-label">FFmpeg</span>
-            <span className="diag-val">
-              {diagnostics.ffmpeg.available ? `v${diagnostics.ffmpeg.version}` : 'Not found ⚠️'}
-            </span>
-          </div>
-          <div className="diag-row">
-            <span className="diag-label">JS Runtime</span>
-            <span className="diag-val">
-              {diagnostics.js_runtime.available ? diagnostics.js_runtime.name : 'None detected'}
-            </span>
-          </div>
-          <div className="diag-row">
-            <span className="diag-label">Free Disk Space</span>
-            <span className="diag-val">{formatBytes(diagnostics.free_disk_bytes)}</span>
-          </div>
-
-          <div className="update-box">
-            <span className="update-label">yt-dlp Update Command:</span>
-            <div className="copy-row">
-              <code>{diagnostics.update_command}</code>
-              <button type="button" className="btn-copy" onClick={handleCopy}>
-                {copied ? 'Copied!' : 'Copy'}
+        <div className="modal-body creator-profile-body">
+          {/* Creator Profile Information */}
+          <div className="profile-card">
+            <div className="profile-row">
+              <span className="profile-label">👤 Owner</span>
+              <span className="profile-val highlight">AB</span>
+            </div>
+            <div className="profile-row">
+              <span className="profile-label">⚡ GitHub</span>
+              <a
+                href="https://github.com/shubh6p"
+                target="_blank"
+                rel="noreferrer noopener"
+                className="profile-link"
+              >
+                @shubh6p ↗
+              </a>
+            </div>
+            <div className="profile-row">
+              <span className="profile-label">📸 Instagram</span>
+              <a
+                href="https://instagram.com/ab_html"
+                target="_blank"
+                rel="noreferrer noopener"
+                className="profile-link instagram-accent"
+              >
+                @ab_html ↗
+              </a>
+            </div>
+            <div className="profile-row">
+              <span className="profile-label">🐦 Twitter / X</span>
+              <a
+                href="https://x.com/ab_html"
+                target="_blank"
+                rel="noreferrer noopener"
+                className="profile-link twitter-accent"
+              >
+                @ab_html ↗
+              </a>
+            </div>
+            <div className="profile-row">
+              <span className="profile-label">💼 LinkedIn</span>
+              <a
+                href="https://linkedin.com/in/shubh6p"
+                target="_blank"
+                rel="noreferrer noopener"
+                className="profile-link linkedin-accent"
+              >
+                Connect ↗
+              </a>
+            </div>
+            <div className="profile-row">
+              <span className="profile-label">🎮 Discord</span>
+              <button
+                type="button"
+                className="profile-link discord-accent btn-clickable-link"
+                onClick={handleCopyDiscord}
+                title="Click to copy Discord handle"
+              >
+                {copiedDiscord ? 'Copied handle!' : 'Copy Discord'}
               </button>
             </div>
           </div>
+
+          {/* Quick Engine Status */}
+          {diagnostics && (
+            <div className="compact-specs-box">
+              <span className="specs-title">Engine Quick Status</span>
+              <div className="specs-grid">
+                <div className="spec-item">
+                  <span className="spec-k">FFmpeg</span>
+                  <span className="spec-v">{diagnostics.ffmpeg.available ? 'Ready ✅' : 'Missing ⚠️'}</span>
+                </div>
+                <div className="spec-item">
+                  <span className="spec-k">yt-dlp</span>
+                  <span className="spec-v">{diagnostics.yt_dlp}</span>
+                </div>
+              </div>
+              <div className="copy-row-compact">
+                <code>{diagnostics.update_command}</code>
+                <button type="button" className="btn-copy-sm" onClick={handleCopy}>
+                  {copied ? 'Copied' : 'Copy'}
+                </button>
+              </div>
+            </div>
+          )}
         </div>
 
         <div className="modal-footer">
@@ -83,4 +144,3 @@ export const DiagnosticsDialog: React.FC<DiagnosticsDialogProps> = ({
     </div>
   );
 };
-

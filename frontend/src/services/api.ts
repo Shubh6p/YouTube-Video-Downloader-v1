@@ -75,10 +75,10 @@ export async function getVideoInfo(url: string): Promise<VideoInfo> {
   });
 }
 
-export async function startDownload(url: string, formatId: string): Promise<{ job_id: string; status: string }> {
+export async function startDownload(url: string, formatId: string, title?: string): Promise<{ job_id: string; status: string }> {
   return request<{ job_id: string; status: string }>('/api/download', {
     method: 'POST',
-    body: JSON.stringify({ url, format_id: formatId }),
+    body: JSON.stringify({ url, format_id: formatId, title }),
   });
 }
 

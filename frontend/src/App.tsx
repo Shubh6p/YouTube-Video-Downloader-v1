@@ -32,6 +32,19 @@ export function App() {
     onUpdate: handleJobUpdate,
   });
 
+  // Cancel download automatically when window/tab is closed or unloaded
+  useEffect(() => {
+    const handleBeforeUnload = () => {
+      if (state.job && ['downloading', 'processing', 'queued'].includes(state.job.status)) {
+        // Send cancel beacon if supported
+        navigator.sendBeacon(`/api/download/${state.job.job_id}/cancel`);
+      }
+    };
+
+    window.addEventListener('beforeunload', handleBeforeUnload);
+    return () => window.removeEventListener('beforeunload', handleBeforeUnload);
+  }, [state.job]);
+
   const handleUrlChange = (url: string) => {
     dispatch({ type: 'SET_URL', payload: url });
   };
@@ -62,7 +75,8 @@ export function App() {
   const handleStartDownload = async () => {
     if (!state.url || !state.selectedFormatId) return;
     try {
-      const res = await startDownload(state.url, state.selectedFormatId);
+      const videoTitle = state.videoInfo?.title;
+      const res = await startDownload(state.url, state.selectedFormatId, videoTitle);
       dispatch({
         type: 'START_DOWNLOAD',
         payload: { jobId: res.job_id },
@@ -134,8 +148,8 @@ export function App() {
                 type="button"
                 className="btn-glass-icon"
                 onClick={() => setIsAboutOpen(true)}
-                title="About & System Diagnostics"
-                aria-label="Open About Dialog"
+                title="Creator & Links"
+                aria-label="Open Creator Info"
               >
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <circle cx="12" cy="12" r="10"></circle>
@@ -224,7 +238,7 @@ export function App() {
                 className="link-about"
                 onClick={() => setIsAboutOpen(true)}
               >
-                System Specs
+                Creator & Socials
               </button>
             </div>
           </div>

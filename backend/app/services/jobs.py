@@ -26,6 +26,7 @@ class JobRecord:
     url: str
     video_id: str
     format_id: str
+    title: Optional[str] = None
     status: str = "queued"
     stage: str = "Queued..."
     progress: float = 0.0
@@ -34,7 +35,6 @@ class JobRecord:
     speed_bps: Optional[float] = None
     speed: Optional[str] = None
     eta: Optional[int] = None
-    title: Optional[str] = None
     filename: Optional[str] = None
     file_path: Optional[Path] = None  # Internal only, never serialized
     error: Optional[ErrorDetail] = None
@@ -45,7 +45,7 @@ class JobRecord:
 
 class JobManager:
     def __init__(self, max_concurrent: int = 2):
-        self._lock = threading.Lock()
+        self._lock = threading.RLock()
         self._jobs: Dict[str, JobRecord] = {}
         self._executor = ThreadPoolExecutor(max_workers=max_concurrent)
         self._worker_fn: Optional[Callable[[JobRecord], None]] = None
@@ -54,7 +54,7 @@ class JobManager:
         """Register the runner execution routine."""
         self._worker_fn = worker_fn
 
-    def create(self, url: str, format_id: str) -> JobRecord:
+    def create(self, url: str, format_id: str, title: Optional[str] = None) -> JobRecord:
         parsed = parse_youtube_url(url)
         job_id = secrets.token_urlsafe(8)
 
@@ -63,6 +63,7 @@ class JobManager:
             url=parsed.canonical_url,
             video_id=parsed.video_id,
             format_id=format_id,
+            title=title,
         )
 
         with self._lock:
@@ -149,4 +150,3 @@ class JobManager:
 
 
 job_manager = JobManager(max_concurrent=settings.MAX_CONCURRENT_DOWNLOADS)
-

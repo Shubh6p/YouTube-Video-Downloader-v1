@@ -42,7 +42,7 @@ async def create_download_job(req: DownloadRequest, response: Response):
     if req.format_id not in ALLOWED_FORMAT_IDS:
         raise make_app_error("NO_FORMAT_AVAILABLE")
 
-    job = job_manager.create(req.url, req.format_id)
+    job = job_manager.create(req.url, req.format_id, title=req.title)
     return DownloadJobResponse(job_id=job.job_id, status=job.status)
 
 
@@ -61,7 +61,7 @@ async def cancel_download_job(job_id: str):
 @router.get("/download/{job_id}/file")
 async def get_downloaded_file(job_id: str):
     """
-    Stream finished file as an attachment per specification 5.9.
+    Stream finished file as an attachment.
     Requires completed status, resolves internal file_path, and verifies containment
     within DOWNLOAD_DIR to eliminate path traversal vulnerabilities.
     """

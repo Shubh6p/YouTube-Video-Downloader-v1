@@ -36,6 +36,7 @@ class VideoInfoRequest(BaseModel):
 class DownloadRequest(BaseModel):
     url: str
     format_id: str = "best"
+    title: Optional[str] = None
 
 
 class DownloadJobResponse(BaseModel):
@@ -72,4 +73,3 @@ class JobSnapshot(BaseModel):
     eta: Optional[int] = None
     filename: Optional[str] = None
     error: Optional[ErrorDetail] = None
-

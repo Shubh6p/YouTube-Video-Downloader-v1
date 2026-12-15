@@ -1,4 +1,4 @@
-"""Download execution service using yt-dlp subprocess per specifications 5.5 and 5.6."""
+"""Download execution service using yt-dlp subprocess."""
 
 import logging
 import os
@@ -17,7 +17,9 @@ from app.utils.procs import get_subprocess_creation_flags
 
 logger = logging.getLogger(__name__)
 
-# yt-dlp format selector mappings per specification 5.5
+# Watermark suffix: [MediaVault]
+WATERMARK_TAG = "MediaVault"
+
 FORMAT_SELECTORS: Dict[str, str] = {
     "best": "bv*+ba/b",
     "2160": "bv*[height<=2160]+ba/b[height<=2160]",
@@ -36,7 +38,7 @@ def build_ytdlp_command(
     format_id: str,
     ffmpeg_location: Optional[str] = None,
 ) -> list:
-    """Build sanitized yt-dlp argument list per specification 5.6."""
+    """Build sanitized yt-dlp argument list."""
     selector = FORMAT_SELECTORS.get(format_id, "bv*+ba/b")
 
     cmd = [
@@ -86,13 +88,10 @@ def build_ytdlp_command(
         "postprocess:POST|%(progress.status)s|%(progress.postprocessor)s",
     ])
 
-    # Pass ffmpeg binary location or its parent directory
     loc = ffmpeg_location or find_ffmpeg_binary()
     if loc:
-        cmd.insert(3, "--ffmpeg-location")
-        cmd.insert(4, loc)
+        cmd.extend(["--ffmpeg-location", loc])
 
-    # Double dash to terminate options before URL
     cmd.extend(["--", canonical_url])
     return cmd
 
@@ -129,6 +128,8 @@ def run_job(job: JobRecord) -> None:
     current_stream_idx = 1
     total_streams = 2 if job.format_id != "audio" else 1
 
+    logger.info(f"Started downloading: {job.title or job.video_id} ({job.format_id})")
+
     try:
         cmd = build_ytdlp_command(
             temp_dir=job_temp_dir,
@@ -157,8 +158,6 @@ def run_job(job: JobRecord) -> None:
         )
 
         job.process = proc
-        logger.info(f"Subprocess started for job {job.job_id} [PID: {proc.pid}]")
-
         last_format_id = None
 
         if proc.stdout:
@@ -265,12 +264,14 @@ def run_job(job: JobRecord) -> None:
 
             raw_title = job.title or "Video"
             safe_title = sanitize_filename(raw_title)
-            final_filename = f"{safe_title} [{job.video_id}].{final_ext}"
+
+            # Final file naming: <Title> - MediaVault.<ext>
+            final_filename = f"{safe_title} - {WATERMARK_TAG}.{final_ext}"
             final_dest = settings.DOWNLOAD_DIR / final_filename
 
             counter = 2
             while final_dest.exists():
-                final_filename = f"{safe_title} [{job.video_id}] ({counter}).{final_ext}"
+                final_filename = f"{safe_title} - {WATERMARK_TAG} ({counter}).{final_ext}"
                 final_dest = settings.DOWNLOAD_DIR / final_filename
                 counter += 1
 

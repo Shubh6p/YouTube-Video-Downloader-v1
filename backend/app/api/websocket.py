@@ -1,4 +1,4 @@
-"""WebSocket progress endpoint per specification 5.3."""
+"""WebSocket progress endpoint with automatic disconnect cancellation."""
 
 import asyncio
 import logging
@@ -15,8 +15,8 @@ router = APIRouter()
 @router.websocket("/ws/download/{job_id}")
 async def download_progress_ws(websocket: WebSocket, job_id: str):
     """
-    Push job snapshots every 500ms when changed, closing upon terminal status
-    (completed, failed, cancelled). Closes with code 4404 if job_id is unknown.
+    Push job snapshots every 500ms when changed.
+    When client disconnects (tab/window closed), automatically cancel any ongoing download!
     """
     await websocket.accept()
 
@@ -57,11 +57,18 @@ async def download_progress_ws(websocket: WebSocket, job_id: str):
             await asyncio.sleep(0.5)
 
     except WebSocketDisconnect:
-        logger.debug(f"Client disconnected from WebSocket for job {job_id}")
+        logger.info(f"Client disconnected from WebSocket for job {job_id}. Checking if cancellation is needed...")
+        try:
+            job = job_manager.get(job_id)
+            if job.status in ("downloading", "processing", "queued"):
+                print(f"\n[TAB CLOSED] Browser tab closed by user. Auto-cancelling job {job_id} in CMD...")
+                job_manager.cancel(job_id)
+        except Exception as e:
+            logger.warning(f"Error auto-cancelling job {job_id} on tab close: {e}")
+
     except Exception as e:
         logger.warning(f"Error in progress WebSocket for job {job_id}: {e}")
         try:
             await websocket.close(code=1011)
         except Exception:
             pass
-

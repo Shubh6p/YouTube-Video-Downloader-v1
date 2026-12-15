@@ -25,7 +25,7 @@
 ## 3. Installation & Quick Start
 
 ### One-Command Launchers
-- **Windows:** Double-click or run `start.bat`
+- **Windows:** Double-click or run `Launch YouTube Downloader.bat`
 - **Linux / macOS:** Run `./start.sh`
 
 ### Manual Setup

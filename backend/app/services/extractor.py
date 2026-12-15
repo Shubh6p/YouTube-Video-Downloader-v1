@@ -17,6 +17,18 @@ _CACHE: Dict[str, Tuple[float, VideoInfo]] = {}
 CACHE_TTL_SECONDS = 600
 CACHE_MAX_ENTRIES = 50
 
+# yt-dlp format selector mappings matching downloader.py exactly
+SELECTOR_MAP: Dict[str, str] = {
+    "best": "bv*+ba/b",
+    "2160": "bv*[height<=2160]+ba/b[height<=2160]",
+    "1440": "bv*[height<=1440]+ba/b[height<=1440]",
+    "1080": "bv*[height<=1080]+ba/b[height<=1080]",
+    "720": "bv*[height<=720]+ba/b[height<=720]",
+    "480": "bv*[height<=480]+ba/b[height<=480]",
+    "360": "bv*[height<=360]+ba/b[height<=360]",
+    "audio": "ba/b",
+}
+
 
 def _match_rung(height: Optional[int]) -> Optional[int]:
     """Bucket height to nearest standard rung within ~10% margin."""
@@ -28,18 +40,44 @@ def _match_rung(height: Optional[int]) -> Optional[int]:
     return None
 
 
+def _calculate_selector_size(ydl: yt_dlp.YoutubeDL, formats: List[Dict[str, Any]], selector_str: str) -> Optional[int]:
+    """
+    Calculate the exact combined file size of the formats that yt-dlp will select,
+    accounting for format sorting (-S res,ext:mp4:m4a).
+    """
+    try:
+        selector = ydl.build_format_selector(selector_str)
+        matched = list(selector({"formats": formats}))
+        if not matched:
+            return None
+
+        total_bytes = 0
+        found_any = False
+
+        for f in matched:
+            # If merged format (e.g. video+audio), it might have requested_formats
+            sub_formats = f.get("requested_formats") or [f]
+            for sub in sub_formats:
+                sz = sub.get("filesize") or sub.get("filesize_approx")
+                if sz and sz > 0:
+                    total_bytes += sz
+                    found_any = True
+
+        return total_bytes if found_any else None
+    except Exception:
+        return None
+
+
 def _build_format_options(info: Dict[str, Any]) -> List[VideoFormat]:
     """
-    Build clean format options from raw yt-dlp info.
-    Only real qualities that actually exist in the video streams are shown.
-    Always includes 'best'. Includes 'audio' if any audio stream exists.
+    Build clean format options from raw yt-dlp info with accurate sizes.
+    Evaluates yt-dlp format selectors matching downloader.py to produce realistic estimates.
     """
     raw_formats = info.get("formats") or []
     detected_rungs = set()
     max_height = 0
     has_audio = False
 
-    # Check for direct formats
     for f in raw_formats:
         vcodec = f.get("vcodec")
         acodec = f.get("acodec")
@@ -55,10 +93,18 @@ def _build_format_options(info: Dict[str, Any]) -> List[VideoFormat]:
             if matched:
                 detected_rungs.add(matched)
 
+    # Initialize a lightweight YoutubeDL instance to evaluate exact stream selection
+    ydl_opts = {
+        "quiet": True,
+        "format_sort": ["res", "ext:mp4:m4a"],
+    }
+    ydl = yt_dlp.YoutubeDL(ydl_opts)
+
     options: List[VideoFormat] = []
 
     # 1. Best available option
     best_label = f"Best available ({max_height}p)" if max_height > 0 else "Best available"
+    best_size = _calculate_selector_size(ydl, raw_formats, SELECTOR_MAP["best"])
     options.append(
         VideoFormat(
             format_id="best",
@@ -66,13 +112,16 @@ def _build_format_options(info: Dict[str, Any]) -> List[VideoFormat]:
             ext="mp4",
             has_video=True,
             has_audio=True,
-            approx_size_bytes=None,
+            approx_size_bytes=best_size,
         )
     )
 
     # 2. Add individual standard rungs in descending order
     for rung in RUNGS:
         if rung in detected_rungs:
+            selector_str = SELECTOR_MAP.get(str(rung), f"bv*[height<={rung}]+ba/b[height<={rung}]")
+            rung_size = _calculate_selector_size(ydl, raw_formats, selector_str)
+
             options.append(
                 VideoFormat(
                     format_id=str(rung),
@@ -80,12 +129,13 @@ def _build_format_options(info: Dict[str, Any]) -> List[VideoFormat]:
                     ext="mp4",
                     has_video=True,
                     has_audio=True,
-                    approx_size_bytes=None,
+                    approx_size_bytes=rung_size,
                 )
             )
 
     # 3. Audio only option (if audio stream exists)
     if has_audio:
+        audio_size = _calculate_selector_size(ydl, raw_formats, SELECTOR_MAP["audio"])
         options.append(
             VideoFormat(
                 format_id="audio",
@@ -93,7 +143,7 @@ def _build_format_options(info: Dict[str, Any]) -> List[VideoFormat]:
                 ext="mp3",
                 has_video=False,
                 has_audio=True,
-                approx_size_bytes=None,
+                approx_size_bytes=audio_size,
             )
         )
 
@@ -160,4 +210,3 @@ async def get_video_info(url: str) -> VideoInfo:
 
     _CACHE[video_id] = (now, video_info)
     return video_info
-

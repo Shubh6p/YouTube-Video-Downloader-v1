@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { VideoFormat } from '../types/api';
+import { formatBytes } from '../utils/format';
 
 interface FormatSelectorProps {
   formats: VideoFormat[];
@@ -85,6 +86,15 @@ export const FormatSelector: React.FC<FormatSelectorProps> = ({
                 {isHighRes && !isBest && <span className="format-badge-hd">HD</span>}
               </div>
               <span className="format-quality">{f.quality}</span>
+              
+              {/* Estimated File Size Tag */}
+              <div className="format-size-tag">
+                <span className="size-icon">📦</span>
+                <span className="size-val">
+                  {f.approx_size_bytes ? `~${formatBytes(f.approx_size_bytes)}` : 'Est. pending'}
+                </span>
+              </div>
+
               <span className="format-subtext">
                 {f.has_video && f.has_audio
                   ? 'Video + Audio merged'

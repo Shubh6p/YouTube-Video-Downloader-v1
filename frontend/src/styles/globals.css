@@ -638,6 +638,27 @@ body {
   margin-bottom: 0.2rem;
 }
 
+.format-size-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  background: rgba(255, 255, 255, 0.05);
+  padding: 2px 7px;
+  border-radius: 6px;
+  margin-bottom: 0.35rem;
+  width: fit-content;
+}
+
+.size-icon {
+  font-size: 0.72rem;
+}
+
+.size-val {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--accent-blue);
+}
+
 .format-subtext {
   font-size: 0.72rem;
   color: var(--text-muted);
@@ -1063,6 +1084,189 @@ body {
 
 .btn-copy:hover {
   filter: brightness(1.1);
+}
+
+/* Creator Profile in Diagnostics Dialog */
+.modal-title-group {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.creator-avatar {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, var(--primary), #be123c);
+  color: #fff;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.1rem;
+  box-shadow: 0 4px 12px var(--primary-glow);
+}
+
+.modal-subtitle {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.profile-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--card-border);
+  padding: 1.1rem;
+  border-radius: var(--radius-md);
+}
+
+.profile-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.95rem;
+}
+
+.profile-label {
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.profile-val {
+  font-weight: 700;
+  color: var(--text);
+}
+
+.profile-val.highlight {
+  color: var(--primary);
+  font-size: 1.05rem;
+}
+
+.profile-link {
+  color: var(--accent-blue);
+  text-decoration: none;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: rgba(56, 189, 248, 0.08);
+  transition: all 0.2s;
+}
+
+.profile-link:hover {
+  background: var(--accent-blue);
+  color: #000;
+}
+
+.profile-link.instagram-accent {
+  color: #f43f5e;
+  background: rgba(244, 63, 94, 0.08);
+}
+
+.profile-link.instagram-accent:hover {
+  background: #f43f5e;
+  color: #fff;
+}
+
+.profile-link.twitter-accent {
+  color: #38bdf8;
+  background: rgba(56, 189, 248, 0.08);
+}
+
+.profile-link.twitter-accent:hover {
+  background: #38bdf8;
+  color: #000;
+}
+
+.profile-link.linkedin-accent {
+  color: #0ea5e9;
+  background: rgba(14, 165, 233, 0.08);
+}
+
+.profile-link.linkedin-accent:hover {
+  background: #0ea5e9;
+  color: #fff;
+}
+
+.profile-link.discord-accent {
+  color: #818cf8;
+  background: rgba(129, 140, 248, 0.08);
+  border: none;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 0.95rem;
+}
+
+.profile-link.discord-accent:hover {
+  background: #818cf8;
+  color: #fff;
+}
+
+.btn-clickable-link {
+  min-height: auto;
+  min-width: auto;
+}
+
+.compact-specs-box {
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-md);
+  padding: 0.75rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.specs-title {
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  letter-spacing: 0.05em;
+}
+
+.specs-grid {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.85rem;
+}
+
+.spec-k {
+  color: var(--text-secondary);
+}
+
+.spec-v {
+  font-weight: 700;
+  margin-left: 0.4rem;
+}
+
+.copy-row-compact {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  background: rgba(0, 0, 0, 0.2);
+  padding: 4px 8px;
+  border-radius: 6px;
+}
+
+.copy-row-compact code {
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+}
+
+.btn-copy-sm {
+  background: var(--primary);
+  color: #fff;
+  border: none;
+  border-radius: 4px;
+  padding: 2px 8px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+  min-height: auto;
+  min-width: auto;
 }
 
 /* Footer */
